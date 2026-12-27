@@ -1,16 +1,21 @@
-import { CoverParticles } from "@/components/cover-particles";
-import Introduction from "@/components/introduction";
-import TransitionPage from "@/components/transition-page";
-import Image from "next/image";
+import { Hero } from "@/components/hero/hero";
+import { About } from "@/components/sections/about";
+import { CareerDeck } from "@/components/sections/career-deck";
+import { Contact } from "@/components/sections/contact";
+import { CurrentRole } from "@/components/sections/current-role";
+import { Games } from "@/components/sections/games";
+import { WebProjects } from "@/components/sections/web-projects";
 
 export default function Home() {
   return (
-    <main>
-      <TransitionPage/>
-      <div className="flex min-h-[100vh] h-full bg-no-repeat bg-gradient-cover">
-        <CoverParticles />
-        <Introduction />
-      </div>
-    </main>
+    <>
+      <Hero />
+      <CurrentRole />
+      <CareerDeck />
+      <WebProjects />
+      <Games />
+      <About />
+      <Contact />
+    </>
   );
 }
