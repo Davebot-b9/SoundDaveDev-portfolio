@@ -10,7 +10,7 @@ import { useMiniGame } from "./use-mini-game";
 export function HeroStage({ children }: { children: ReactNode }) {
   const { canvasRef, mode, paused, setPaused, hud, totalCoins, reset, press } = useMiniGame();
   const playing = mode === "play";
-  const checkpoint = checkpoints[hud.checkpoint];
+  const stop = checkpoints[hud.checkpoint]?.job;
   const playButton = useRef<HTMLButtonElement>(null);
   const wasPlaying = useRef(false);
 
@@ -45,7 +45,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
         ref={canvasRef}
         tabIndex={playing ? 0 : -1}
         role="img"
-        aria-label="Escena pixel art: Oscar corre con su guitarra por la Ciudad de México al atardecer, con los volcanes al fondo."
+        aria-label="Escena pixel art: Oscar camina tocando la guitarra por la Ciudad de México al atardecer, con los volcanes al fondo y los lugares de su trayectoria al paso."
         className="pixelated absolute inset-0 -z-10 h-full w-full focus-visible:outline-none"
       />
 
@@ -83,12 +83,11 @@ export function HeroStage({ children }: { children: ReactNode }) {
                     </button>
                   </div>
                 </>
-              ) : checkpoint ? (
+              ) : stop ? (
                 <>
-                  <p className="font-pixel text-3xl leading-none">{checkpoint.company}</p>
-                  <p className="mt-1">
-                    {checkpoint.role}, {checkpoint.label === "HOY" ? "hoy" : checkpoint.label}
-                  </p>
+                  <p className="font-pixel text-3xl leading-none">{stop.company}</p>
+                  <p className="mt-1">{stop.role}</p>
+                  <p className="text-rosa-medio">{stop.period}</p>
                 </>
               ) : (
                 <>

@@ -19,12 +19,29 @@ export const navigation = [
   { href: "#contacto", label: "Contacto" },
 ] as const;
 
-export type JobArt = "salinas" | "ferrer" | "biomarine" | "accesspack" | "asofarma" | "afterlife";
+/** Orden de los dibujos en public/pixel/lugares.png (scripts/pixel-art/landmarks.mjs). */
+export const landmarkOrder = [
+  "utel",
+  "kataplum",
+  "supervecino",
+  "afterlife",
+  "asofarma",
+  "accesspack",
+  "biomarine",
+  "ferrer",
+  "salinas",
+] as const;
 
 export interface Job {
-  id: JobArt;
-  /** Número de carta, en orden cronológico. */
+  id: (typeof landmarkOrder)[number];
+  /** Número de carta, en orden cronológico; la escuela es el nivel 0. */
   level: number;
+  /** Letrero del minijuego: hasta 4 caracteres. */
+  sign: string;
+  /** Momento de la etapa en el mapa del trayecto. */
+  when: string;
+  /** Qué representó esta etapa, en pocas palabras. */
+  headline: string;
   company: string;
   role: string;
   period: string;
@@ -35,7 +52,10 @@ export interface Job {
 
 export const currentJob: Job = {
   id: "salinas",
-  level: 6,
+  level: 8,
+  sign: "HOY",
+  when: "Hoy",
+  headline: "Aquí estoy hoy",
   company: "Grupo Salinas",
   role: "Desarrollador frontend",
   period: "Actualidad",
@@ -43,24 +63,116 @@ export const currentJob: Job = {
   missions: [],
 };
 
+export const school: Job = {
+  id: "utel",
+  level: 0,
+  sign: "2019",
+  when: "2019",
+  headline: "Estudiar y trabajar al mismo tiempo",
+  company: "UTEL",
+  role: "Licenciatura en Sistemas Computacionales",
+  period: "2019 a 2023",
+  stack: ["Programación", "Videojuegos 2D"],
+  missions: [
+    "Empecé la carrera en 2019 y la terminé en 2023.",
+    "Trabajé mientras estudiaba: primero en un parque de diversiones, luego en atención al cliente y después en un estudio de videojuegos.",
+    "Mi práctica de grado fue un juego de plataformas en 2D.",
+  ],
+};
+
+/** Empleos anteriores, del primero al más reciente. */
 export const pastJobs: Job[] = [
   {
-    id: "ferrer",
-    level: 5,
-    company: "Ferrer y Asociados",
-    role: "Desarrollador fullstack",
-    period: "Mayo de 2025",
-    stack: ["React", "Next.js", "IA"],
+    id: "kataplum",
+    level: 1,
+    sign: "2019",
+    when: "2019",
+    headline: "Mi primer trabajo formal",
+    company: "Kataplum",
+    role: "Parque de diversiones",
+    period: "2019",
+    stack: ["Trato con el público"],
     missions: [
-      "Renové y di mantenimiento a la plataforma de gestión de agentes.",
-      "Desarrollé interfaces web dinámicas con React y Next.js.",
-      "Construí un sistema de gestión de auditorías potenciado con inteligencia artificial para el despacho de Auditoría.",
-      "Creé la plataforma central del equipo de innovación: gestión de proyectos, monitoreo de redes y reportes de prensa.",
+      "Entré a trabajar a un parque de diversiones el mismo año en que empecé la carrera.",
+      "Fue mi primer empleo formal.",
+    ],
+  },
+  {
+    id: "supervecino",
+    level: 2,
+    sign: "TEL",
+    when: "Después",
+    headline: "De contestar llamadas a ser líder",
+    company: "Supervecino",
+    role: "Asesor de experiencia con el cliente",
+    period: "Menta México, entre 2019 y 2022",
+    stack: ["Atención al cliente", "Liderazgo"],
+    missions: [
+      "Atendí a los clientes por teléfono.",
+      "Llegué a ser líder.",
+      "Seguía estudiando la carrera.",
+    ],
+  },
+  {
+    id: "afterlife",
+    level: 3,
+    sign: "2022",
+    when: "2022",
+    headline: "Programar un videojuego como servicio social",
+    company: "AfterLife Game Studios",
+    role: "Gameplay programmer",
+    period: "Ago 2022 a abr 2023",
+    duration: "8 meses",
+    stack: ["Unity", "C#"],
+    missions: [
+      "Hice aquí el servicio social de la licenciatura.",
+      "Desarrollé y mejoré el modo de juego Dungeon de Nova Miningverse.",
+      "Programé la inteligencia de los enemigos con máquinas de estados finitos.",
+      "Optimicé código y recursos gráficos para mejorar el rendimiento del juego.",
+    ],
+  },
+  {
+    id: "asofarma",
+    level: 4,
+    sign: "2023",
+    when: "2023",
+    headline: "Mi primer empleo ya como desarrollador web",
+    company: "Asofarma",
+    role: "Desarrollador Python",
+    period: "May 2023 a mar 2024",
+    duration: "10 meses",
+    stack: ["Django", "Python", "SQLite"],
+    missions: [
+      "Creé y mantuve plataformas web en Django para inventarios, control de lotes y trazabilidad de medicamentos.",
+      "Administré bases de datos en SQLite, cuidando su integridad y seguridad.",
+      "Automaticé validaciones de calidad, alertas de stock y generación de reportes.",
+      "Refactoricé código en Python para mejorar el rendimiento de las aplicaciones.",
+      "Trabajé con calidad, producción y TI para desarrollar soluciones a la medida.",
+    ],
+  },
+  {
+    id: "accesspack",
+    level: 5,
+    sign: "2024",
+    when: "2024",
+    headline: "Un chatbot para repartidores",
+    company: "AccessPack",
+    role: "Desarrollador de IA",
+    period: "Abr a jul 2024",
+    duration: "3 meses",
+    stack: ["Python", "GPT-4", "Llama 3.1"],
+    missions: [
+      "Desarrollé la API de un chatbot de reclutamiento y soporte para conductores de delivery.",
+      "Implementé pruebas de automatización con GPT-4 y Llama 3.1.",
+      "Creé un transcriptor de minutas que convierte juntas en texto, con resumen, puntos clave y análisis de sentimiento.",
     ],
   },
   {
     id: "biomarine",
-    level: 4,
+    level: 6,
+    sign: "2024",
+    when: "2024",
+    headline: "Software para la producción industrial",
     company: "Biomarine CDMX",
     role: "Desarrollador Python",
     period: "Ago 2024 a mar 2025",
@@ -76,50 +188,26 @@ export const pastJobs: Job[] = [
     ],
   },
   {
-    id: "accesspack",
-    level: 3,
-    company: "AccessPack",
-    role: "Desarrollador de IA",
-    period: "Abr a jul 2024",
-    duration: "3 meses",
-    stack: ["Python", "GPT-4", "Llama 3.1"],
+    id: "ferrer",
+    level: 7,
+    sign: "2025",
+    when: "2025",
+    headline: "Plataformas con IA para un despacho",
+    company: "Ferrer y Asociados",
+    role: "Desarrollador fullstack",
+    period: "Mayo de 2025",
+    stack: ["React", "Next.js", "IA"],
     missions: [
-      "Desarrollé la API de un chatbot de reclutamiento y soporte para conductores de delivery.",
-      "Implementé pruebas de automatización con GPT-4 y Llama 3.1.",
-      "Creé un transcriptor de minutas que convierte juntas en texto, con resumen, puntos clave y análisis de sentimiento.",
-    ],
-  },
-  {
-    id: "asofarma",
-    level: 2,
-    company: "Asofarma",
-    role: "Desarrollador Python",
-    period: "May 2023 a mar 2024",
-    duration: "10 meses",
-    stack: ["Django", "Python", "SQLite"],
-    missions: [
-      "Creé y mantuve plataformas web en Django para inventarios, control de lotes y trazabilidad de medicamentos.",
-      "Administré bases de datos en SQLite, cuidando su integridad y seguridad.",
-      "Automaticé validaciones de calidad, alertas de stock y generación de reportes.",
-      "Refactoricé código en Python para mejorar el rendimiento de las aplicaciones.",
-      "Trabajé con calidad, producción y TI para desarrollar soluciones a la medida.",
-    ],
-  },
-  {
-    id: "afterlife",
-    level: 1,
-    company: "AfterLife Game Studios",
-    role: "Gameplay programmer",
-    period: "Ago 2022 a abr 2023",
-    duration: "8 meses",
-    stack: ["Unity", "C#"],
-    missions: [
-      "Desarrollé y mejoré el modo de juego Dungeon de Nova Miningverse.",
-      "Programé la inteligencia de los enemigos con máquinas de estados finitos.",
-      "Optimicé código y recursos gráficos para mejorar el rendimiento del juego.",
+      "Renové y di mantenimiento a la plataforma de gestión de agentes.",
+      "Desarrollé interfaces web dinámicas con React y Next.js.",
+      "Construí un sistema de gestión de auditorías potenciado con inteligencia artificial para el despacho de Auditoría.",
+      "Creé la plataforma central del equipo de innovación: gestión de proyectos, monitoreo de redes y reportes de prensa.",
     ],
   },
 ];
+
+/** El trayecto completo: lo recorren el mapa de la sección y los letreros del minijuego. */
+export const journey: Job[] = [school, ...pastJobs, currentJob];
 
 export interface Skill {
   name: string;

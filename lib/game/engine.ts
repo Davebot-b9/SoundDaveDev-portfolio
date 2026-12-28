@@ -30,9 +30,9 @@ export interface GameState {
 
 export const START_X = 120;
 const GRAVITY = 520;
-const JUMP = 208;
+const JUMP = 234;
 const SPEED: Record<Mode, number> = { demo: 52, play: 92 };
-const HALF_BODY = 5;
+const HALF_BODY = 6;
 const FALL_LIMIT = -70;
 
 export function createState(): GameState {
@@ -147,7 +147,7 @@ export function step(state: GameState, input: Input, mode: Mode, dt: number) {
   updateBugs(state, dt);
 
   coins.forEach((coin, i) => {
-    if (!state.collected[i] && Math.abs(coin.x - state.x) < 10 && Math.abs(coin.y - (state.y + 6)) < 14) {
+    if (!state.collected[i] && Math.abs(coin.x - state.x) < 10 && Math.abs(coin.y - (state.y + 16)) < 22) {
       state.collected[i] = true;
     }
   });

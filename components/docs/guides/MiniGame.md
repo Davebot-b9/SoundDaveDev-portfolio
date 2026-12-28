@@ -1,20 +1,23 @@
 # Minijuego de la portada
 
-La portada (`components/hero/hero-stage.tsx`) muestra una escena pixel art que también es un juego: recorre los empleos en orden, de 2022 a hoy.
+La portada (`components/hero/hero-stage.tsx`) muestra una escena pixel art que también es un juego: recorre el trayecto completo, de la escuela en 2019 al empleo de hoy.
 
 ## Piezas
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `lib/game/level.ts` | Datos del nivel: huecos, plataformas, monedas, bugs y letreros |
+| `lib/content.ts` | `journey`: las etapas, en orden. Cada una es un tramo del nivel |
+| `lib/game/level.ts` | Arma el nivel: un letrero por etapa y tres patrones de obstáculos que se alternan |
 | `lib/game/engine.ts` | Simulación pura (`step`, `autopilot`), sin DOM ni React |
 | `lib/game/renderer.ts` | Dibuja un estado en un canvas de baja resolución |
+| `scripts/pixel-art/runner.mjs` | Cuadros del personaje: quieto, caminar, correr y salto |
+| `scripts/pixel-art/landmarks.mjs` | El edificio de cada etapa |
 | `components/hero/use-mini-game.ts` | Bucle, teclado, tamaño, visibilidad y marcador |
 | `components/hero/hero-stage.tsx` | Texto, marcador, diálogos y controles táctiles |
 
 ## Modos
 
-1. **`demo`** (inicial): `autopilot` corre a la derecha y salta huecos y bugs. Al llegar al final baja un telón, se reinicia el nivel y vuelve a subir.
+1. **`demo`** (inicial): `autopilot` camina a la derecha y salta huecos y bugs. Al llegar al final baja un telón, se reinicia el nivel y vuelve a subir.
 2. **`play`**: al pulsar **Jugar** se reinicia el nivel, el texto se oculta y el teclado queda capturado. **Esc** o **Salir** regresan a `demo` y el foco vuelve al botón Jugar.
 
 ## Reglas del bucle
@@ -24,8 +27,14 @@ La portada (`components/hero/hero-stage.tsx`) muestra una escena pixel art que t
 - Con `prefers-reduced-motion` la demo inicia en pausa y se dibuja un solo cuadro.
 - El marcador de React solo se actualiza cuando cambian las monedas, el letrero o el final.
 
+## Personaje
+
+- El cuadro de caminar o correr depende de la distancia recorrida, no del reloj. `WALK_STEP` y `RUN_STEP` (`renderer.ts`) son los pixeles que avanza cada cuadro y coinciden con las tablas `WALK` y `RUN` (`runner.mjs`); si cambias unas, cambia las otras o los pies van a patinar.
+- La cámara y el punto de anclaje se redondean por separado para que el personaje no tiemble un pixel.
+- En la demo, edificios, plataformas y monedas se desvanecen detrás del párrafo marcado con `data-scene-text`.
+
 ## Agregar un empleo
 
-1. Suma un elemento a `checkpoints` en `level.ts`, con `x` fuera de los huecos.
+1. Agrega la etapa a `pastJobs` en `lib/content.ts` y su `id` a `landmarkOrder`. El nivel crece solo.
 2. Si el texto del letrero usa un carácter nuevo, dibújalo en `GLYPHS` (`renderer.ts`).
-3. Agrega la carta en `lib/content.ts` y su sprite en `scripts/pixel-art/`, y ejecuta `npm run art`.
+3. Dibuja en `scripts/pixel-art/` su edificio (`landmarks.mjs`, en el mismo orden que `landmarkOrder`), su retrato (`sprites.mjs`) y su fondo (`scenes.mjs`), y ejecuta `npm run art`.

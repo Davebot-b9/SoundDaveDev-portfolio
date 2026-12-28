@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { autopilot, createState, step, type GameState, type Input, type Mode } from "@/lib/game/engine";
 import { coins } from "@/lib/game/level";
-import { loadAssets, paintSky, render, type Assets } from "@/lib/game/renderer";
+import { createStage, loadAssets, render, type Assets, type Stage } from "@/lib/game/renderer";
 
 const STEP = 1 / 60;
 const CURTAIN_TIME = 0.7;
@@ -84,7 +84,7 @@ export function useMiniGame() {
     if (!canvas || !context) return;
 
     let assets: Assets | null = null;
-    let sky: HTMLCanvasElement | null = null;
+    let stage: Stage | null = null;
     let frame = 0;
     let last = 0;
     let pending = 0;
@@ -93,21 +93,25 @@ export function useMiniGame() {
     let disposed = false;
 
     const draw = () => {
-      if (!assets || !sky) return;
+      if (!assets || !stage) return;
       const wide = canvas.width > 200;
       const anchor = mode === "play" ? 0.4 : wide ? 0.62 : 0.5;
-      render(context, sky, assets, stateRef.current, { anchor, curtain });
+      render(context, stage, assets, stateRef.current, { anchor, curtain, running: mode === "play" });
     };
 
     const resize = () => {
-      const { width, height } = canvas.getBoundingClientRect();
+      const { width, height, left, top } = canvas.getBoundingClientRect();
       const scale = pixelScale(width, height);
       const nextWidth = Math.max(1, Math.ceil(width / scale));
       const nextHeight = Math.max(1, Math.ceil(height / scale));
-      if (sky && canvas.width === nextWidth && canvas.height === nextHeight) return;
+      if (stage && canvas.width === nextWidth && canvas.height === nextHeight) return;
       canvas.width = nextWidth;
       canvas.height = nextHeight;
-      sky = paintSky(nextWidth, nextHeight);
+      const text = canvas.parentElement?.querySelector("[data-scene-text]")?.getBoundingClientRect();
+      stage = createStage(nextWidth, nextHeight, {
+        right: Math.ceil(((text?.right ?? left) - left) / scale),
+        bottom: Math.ceil(((text?.bottom ?? top) - top) / scale),
+      });
       draw();
     };
 

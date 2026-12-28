@@ -1,9 +1,11 @@
 // Genera todo el pixel art del sitio: `npm run art`.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { PixelCanvas } from "./canvas.mjs";
-import { PALETTE, bug, coin, mark, portraits, runner } from "./sprites.mjs";
+import { landmarks } from "./landmarks.mjs";
+import { FRAME, animations } from "./runner.mjs";
+import { PALETTE, bug, coin, mark } from "./sprites.mjs";
 import {
-  asteroidsCover, cardBackground, cardSprite, city, groundTile, jacarandas, platformerCover, sign, volcanoes,
+  CARDS, asteroidsCover, cardBackground, cardSprite, city, groundTile, jacarandas, platformerCover, sign, volcanoes,
 } from "./scenes.mjs";
 
 const root = new URL("../../", import.meta.url);
@@ -17,7 +19,13 @@ const strip = ({ width, height, frames }) => {
   return c;
 };
 
-save("personaje.png", strip(runner).toPng());
+// Orden de los cuadros: quieto (4), caminar (8), correr (8) y salto (2).
+const poses = Object.values(animations).flat();
+const character = new PixelCanvas(FRAME.width * poses.length, FRAME.height);
+poses.forEach((pose, i) => character.draw(pose, i * FRAME.width, 0));
+
+save("personaje.png", character.toPng());
+save("lugares.png", landmarks().toPng());
 save("moneda.png", strip(coin).toPng());
 save("bug.png", strip(bug).toPng());
 save("letrero.png", sign().toPng());
@@ -26,7 +34,7 @@ save("volcanes.png", volcanoes().toPng());
 save("ciudad.png", city().toPng());
 save("jacarandas.png", jacarandas().toPng());
 
-Object.keys(portraits).forEach((name, i) => {
+CARDS.forEach((name, i) => {
   save(`carta-${name}-fondo.png`, cardBackground(name, 11 + i * 37).toPng());
   save(`carta-${name}.png`, cardSprite(name).toPng());
 });

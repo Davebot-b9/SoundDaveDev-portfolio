@@ -1,5 +1,6 @@
 // Escenarios: fondos de las cartas, capas del minijuego y portadas de juegos.
 import { PixelCanvas } from "./canvas.mjs";
+import { FRAME, animations } from "./runner.mjs";
 import { PALETTE, portraits } from "./sprites.mjs";
 
 // Azar con semilla para que el resultado sea idéntico en cada ejecución.
@@ -12,6 +13,57 @@ export const CARD_W = 52;
 export const CARD_H = 44;
 
 const CARD_SCENES = {
+  utel(c, rnd) {
+    c.dither(0, 0, CARD_W, CARD_H, ["#1d1a44", "#3a3570", "#7a5a94"]);
+    c.disc(26, 12, 7, "#f6e3b0");
+    c.disc(29, 10, 6, "#2b2759");
+    for (const [x, y] of [[17, 5], [36, 17], [15, 18], [34, 4]]) c.set(x, y, "#f6e3b0");
+    for (const x of [0, 40]) {
+      c.rect(x, 0, 12, 37, "#4a2218");
+      for (const y of [9, 18, 27, 36]) {
+        c.rect(x, y, 12, 1, "#7d3e29");
+        for (let i = x + 1; i < x + 11; i += 2) {
+          const h = 4 + Math.floor(rnd() * 4);
+          c.rect(i, y - h, 2, h, ["#e2364f", "#f4b23c", "#4fb3bf", "#f1e3cf", "#58c08a"][Math.floor(rnd() * 5)]);
+        }
+      }
+    }
+    ground(c, "#6b3a4a", "#2f1a30", rnd);
+  },
+  kataplum(c, rnd) {
+    c.dither(0, 0, CARD_W, CARD_H, ["#2b2a6b", "#8a3f8c", "#f08a6a"]);
+    for (let a = 0; a < 360; a += 3) c.set(15 + Math.cos(a / 57.3) * 13, 19 + Math.sin(a / 57.3) * 13, "#ffd98a");
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      for (let r = 0; r < 13; r++) c.set(15 + Math.cos(angle) * r, 19 + Math.sin(angle) * r, "#c56a8c");
+      c.rect(14 + Math.cos(angle) * 13, 18 + Math.sin(angle) * 13, 3, 3, ["#e2364f", "#f4b23c", "#4fb3bf", "#58c08a"][i % 4]);
+    }
+    for (let y = 19; y < 37; y++) for (const side of [-1, 1]) c.set(15 + side * (y - 19) * 0.45, y, "#ffd98a");
+    for (let x = 0; x < CARD_W; x++) {
+      const y = 3 + Math.round(Math.sin((x / CARD_W) * Math.PI * 2 + 1) * 1.5);
+      c.set(x, y, "#3a1f4c");
+      if (x % 5 === 0) c.rect(x, y + 1, 2, 2, ["#fff0b8", "#ff8a80", "#8fe0d6"][(x / 5) % 3]);
+    }
+    ground(c, "#7a3a6a", "#3a1a44", rnd);
+  },
+  supervecino(c, rnd) {
+    c.dither(0, 0, CARD_W, CARD_H, ["#4a9ac8", "#8fcadb", "#f4dfb8"]);
+    for (const [x, y] of [[4, 7], [30, 4]]) {
+      c.rect(x, y, 10, 2, "#f4fbf6");
+      c.rect(x + 2, y - 1, 5, 1, "#f4fbf6");
+    }
+    let x = 0;
+    for (const color of ["#d8694a", "#e8b04a", "#5a9a8c", "#c4557a", "#5f7fc4"]) {
+      const h = 13 + Math.floor(rnd() * 7);
+      c.rect(x, 36 - h, 10, h, color);
+      c.rect(x, 36 - h, 10, 1, "#f4fbf6");
+      c.rect(x + 2, 36 - h + 4, 2, 3, "#2f3a5a");
+      c.rect(x + 6, 36 - h + 4, 2, 3, "#2f3a5a");
+      c.rect(x + 4, 31, 3, 5, "#4a2a2a");
+      x += 11;
+    }
+    ground(c, "#8a7a80", "#4a4454", rnd);
+  },
   afterlife(c, rnd) {
     c.dither(0, 0, CARD_W, CARD_H, ["#0f2a2c", "#1b4f48", "#3d8a68"]);
     for (let x = 0; x < CARD_W; x += 5) {
@@ -96,15 +148,22 @@ export function cardBackground(name, seed) {
   return c;
 }
 
+/** Cartas en orden de creación: la posición fija la semilla de cada fondo, así que las nuevas van al final. */
+export const CARDS = ["salinas", "afterlife", "asofarma", "accesspack", "biomarine", "ferrer", "utel", "kataplum", "supervecino"];
+
 export function cardSprite(name) {
-  const { grid, prop } = portraits[name];
   const c = new PixelCanvas(CARD_W, CARD_H);
+  // La carta actual usa al mismo personaje del minijuego.
+  if (name === "salinas") {
+    c.draw(animations.idle[0], 8, 39 - FRAME.height);
+    return c;
+  }
+  const { grid, prop } = portraits[name];
   const x = 14;
   const y = 39 - grid.length;
   // La sombra queda pegada al suelo, así que se dibuja en el fondo y no aquí.
-  if (prop && name === "salinas") c.grid(prop.grid, PALETTE, x + prop.x, y + prop.y + 1);
   c.grid(grid, PALETTE, x, y);
-  if (prop && name !== "salinas") c.grid(prop.grid, PALETTE, x + prop.x, y + prop.y);
+  if (prop) c.grid(prop.grid, PALETTE, x + prop.x, y + prop.y);
   return c;
 }
 

@@ -1,69 +1,63 @@
+import { journey } from "@/lib/content";
+
 /**
- * Nivel del minijuego. Unidades: pixeles del lienzo de baja resolución.
- * `y` se mide hacia arriba desde el suelo.
+ * Nivel del minijuego: un tramo por cada etapa del trayecto, en el orden de `journey`.
+ * Unidades: pixeles del lienzo de baja resolución. `y` se mide hacia arriba desde el suelo.
  */
-export interface Checkpoint {
-  x: number;
-  label: string;
-  company: string;
-  role: string;
+interface Obstacles {
+  gaps?: { from: number; to: number }[];
+  platforms?: { x: number; y: number; w: number }[];
+  coins: { x: number; y: number }[];
+  bugs?: { from: number; to: number }[];
 }
 
-export const LEVEL_END = 2230;
-
-export const gaps = [
-  { from: 470, to: 496 },
-  { from: 820, to: 847 },
-  { from: 1150, to: 1176 },
-  { from: 1540, to: 1567 },
-  { from: 1890, to: 1916 },
-];
-
-export const platforms = [
-  { x: 296, y: 28, w: 48 },
-  { x: 610, y: 28, w: 40 },
-  { x: 668, y: 54, w: 40 },
-  { x: 990, y: 28, w: 56 },
-  { x: 1236, y: 28, w: 40 },
-  { x: 1296, y: 54, w: 48 },
-  { x: 1670, y: 28, w: 56 },
-  { x: 1980, y: 28, w: 48 },
-];
+const FIRST_SIGN = 190;
+const STAGE = 370;
 
 const row = (x: number, y: number, count: number) =>
   Array.from({ length: count }, (_, i) => ({ x: x + i * 15, y }));
 
+/** Las `x` cuentan desde el letrero del tramo; los primeros 100 pixeles quedan libres para su edificio. */
+const PATTERNS: Obstacles[] = [
+  {
+    platforms: [{ x: 126, y: 46, w: 48 }],
+    bugs: [{ from: 200, to: 270 }],
+    gaps: [{ from: 304, to: 330 }],
+    coins: [...row(134, 56, 3), { x: 317, y: 58 }],
+  },
+  {
+    gaps: [{ from: 126, to: 152 }],
+    platforms: [
+      { x: 196, y: 46, w: 42 },
+      { x: 252, y: 82, w: 46 },
+    ],
+    bugs: [{ from: 236, to: 326 }],
+    coins: [{ x: 139, y: 58 }, ...row(209, 56, 2), ...row(260, 92, 3)],
+  },
+  {
+    bugs: [{ from: 124, to: 206 }],
+    platforms: [{ x: 222, y: 46, w: 56 }],
+    gaps: [{ from: 304, to: 331 }],
+    coins: [...row(140, 10, 2), ...row(235, 56, 3), { x: 317, y: 58 }],
+  },
+];
+
+const stages = journey.slice(0, -1).map((_, i) => ({ start: FIRST_SIGN + i * STAGE, ...PATTERNS[i % PATTERNS.length] }));
+
+/** Junta un tipo de obstáculo de todos los tramos y lo pasa a coordenadas del nivel. */
+const collect = <T, R>(pick: (stage: Obstacles) => T[] | undefined, move: (item: T, start: number) => R) =>
+  stages.flatMap((stage) => (pick(stage) ?? []).map((item) => move(item, stage.start)));
+
+const shiftRange = (range: { from: number; to: number }, start: number) => ({ from: range.from + start, to: range.to + start });
+const shiftPoint = <T extends { x: number }>(point: T, start: number) => ({ ...point, x: point.x + start });
+
+export const checkpoints = journey.map((job, i) => ({ x: FIRST_SIGN + i * STAGE, job }));
+export const LEVEL_END = checkpoints[checkpoints.length - 1].x + 30;
+
+export const gaps = collect((stage) => stage.gaps, shiftRange);
+export const bugs = collect((stage) => stage.bugs, shiftRange);
+export const platforms = collect((stage) => stage.platforms, shiftPoint);
 export const coins = [
-  ...row(250, 8, 2),
-  ...row(304, 38, 3),
-  { x: 483, y: 42 },
-  ...row(616, 38, 2),
-  ...row(674, 64, 2),
-  { x: 833, y: 42 },
-  ...row(996, 38, 3),
-  { x: 1163, y: 42 },
-  ...row(1302, 64, 3),
-  { x: 1553, y: 42 },
-  ...row(1676, 38, 3),
-  { x: 1903, y: 42 },
-  ...row(1986, 38, 3),
-  ...row(2130, 8, 4),
-];
-
-export const bugs = [
-  { from: 370, to: 450 },
-  { from: 720, to: 800 },
-  { from: 1056, to: 1132 },
-  { from: 1420, to: 1520 },
-  { from: 1750, to: 1870 },
-  { from: 2040, to: 2110 },
-];
-
-export const checkpoints: Checkpoint[] = [
-  { x: 190, label: "2022", company: "AfterLife Game Studios", role: "Gameplay programmer" },
-  { x: 556, label: "2023", company: "Asofarma", role: "Desarrollador Python" },
-  { x: 920, label: "2024", company: "AccessPack", role: "Desarrollador de IA" },
-  { x: 1380, label: "2024", company: "Biomarine CDMX", role: "Desarrollador Python" },
-  { x: 1630, label: "2025", company: "Ferrer y Asociados", role: "Desarrollador fullstack" },
-  { x: 2200, label: "HOY", company: "Grupo Salinas", role: "Desarrollador frontend" },
+  ...collect((stage) => stage.coins, shiftPoint),
+  ...row(LEVEL_END - 90, 10, 3),
 ];

@@ -7,9 +7,12 @@ export function Hero() {
         Oscar David <br />
         Morelos
       </h1>
-      <p className="mt-6 max-w-[34rem] text-lg leading-snug [text-shadow:1px_1px_0_#320a1c,-1px_1px_0_#320a1c,1px_-1px_0_#320a1c,-1px_-1px_0_#320a1c,0_2px_0_#320a1c] sm:text-xl">
-        Desarrollador fullstack con el frontend como fuerte. Hoy construyo interfaces en Grupo Salinas; empecé
-        programando enemigos para un videojuego.
+      <p
+        data-scene-text
+        className="mt-6 max-w-[34rem] text-lg leading-snug [text-shadow:1px_1px_0_#320a1c,-1px_1px_0_#320a1c,1px_-1px_0_#320a1c,-1px_-1px_0_#320a1c,0_2px_0_#320a1c] sm:text-xl"
+      >
+        Desarrollador fullstack con el frontend como fuerte. Hoy construyo interfaces en Grupo Salinas; mi primer
+        código en un estudio movía a los enemigos de un videojuego.
       </p>
       <div className="mt-7 flex flex-wrap gap-2 sm:gap-4">
         <a href="#actual" className="btn btn-solid">

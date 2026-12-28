@@ -71,6 +71,15 @@ export class PixelCanvas {
       }
   }
 
+  /** Compone otra capa con contorno, para que no se funda con lo que tiene detrás. */
+  drawOutlined(other, ink, x = 0, y = 0) {
+    const filled = (i, j) => i >= 0 && j >= 0 && i < other.width && j < other.height && other.pixels[j * other.width + i];
+    for (let j = -1; j <= other.height; j++)
+      for (let i = -1; i <= other.width; i++)
+        if (!filled(i, j) && (filled(i - 1, j) || filled(i + 1, j) || filled(i, j - 1) || filled(i, j + 1))) this.set(x + i, y + j, ink);
+    this.draw(other, x, y);
+  }
+
   toPng(scale = 1) {
     const w = this.width * scale;
     const h = this.height * scale;
