@@ -29,8 +29,8 @@ export function CurrentRole() {
         <div>
           <h2 className="title text-vino-600">Hoy hago frontend en Grupo Salinas</h2>
           <p className="mt-7 max-w-[38rem] text-xl leading-snug">
-            Es mi puesto actual y el sexto nivel de mi carrera. Antes pasé por videojuegos, farmacéutica, IA e industria, así
-            que entiendo lo que hay detrás de cada pantalla.
+            Es mi puesto actual y el octavo nivel de mi carrera. Empecé atendiendo gente y luego pasé por videojuegos,
+            farmacéutica, IA e industria, así que entiendo a quien usa la pantalla y lo que hay detrás de ella.
           </p>
 
           <h3 className="mt-14 text-5xl">Frontend, mi fuerte</h3>

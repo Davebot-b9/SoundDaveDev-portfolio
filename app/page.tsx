@@ -1,6 +1,6 @@
 import { Hero } from "@/components/hero/hero";
 import { About } from "@/components/sections/about";
-import { CareerDeck } from "@/components/sections/career-deck";
+import { CareerRoad } from "@/components/sections/career-road";
 import { Contact } from "@/components/sections/contact";
 import { CurrentRole } from "@/components/sections/current-role";
 import { Games } from "@/components/sections/games";
@@ -11,7 +11,7 @@ export default function Home() {
     <>
       <Hero />
       <CurrentRole />
-      <CareerDeck />
+      <CareerRoad />
       <WebProjects />
       <Games />
       <About />

@@ -20,7 +20,7 @@ export function About() {
             en equipos donde se mezclan perfiles distintos.
           </p>
           <p className="mt-4 max-w-[36rem]">
-            Estudié la licenciatura en Sistemas Computacionales en UTEL. Diseño en Figma, pruebo en Postman, trabajo con Claude y
+            Estudié la licenciatura en Sistemas Computacionales en UTEL de 2019 a 2023, mientras trabajaba. Diseño en Figma, pruebo en Postman, trabajo con Claude y
             versiono todo en Git. Fuera del código, toco la guitarra.
           </p>
         </div>

@@ -20,6 +20,7 @@ npm run art     # regenera el pixel art después de editar scripts/pixel-art
 | Textos, empleos, proyectos y enlaces | `lib/content.ts` |
 | Colores y tipografía | `tailwind.config.ts` y `app/globals.css` |
 | Sprites, cartas, icono y escenarios | `scripts/pixel-art/` |
-| Nivel del minijuego | `lib/game/level.ts` |
+| Personaje y edificios del trayecto | `scripts/pixel-art/runner.mjs` y `landmarks.mjs` |
+| Obstáculos del minijuego | `lib/game/level.ts` |
 
-El funcionamiento del minijuego está en [`components/docs/guides/MiniGame.md`](components/docs/guides/MiniGame.md).
+Cómo funcionan por dentro: [el minijuego](components/docs/guides/MiniGame.md) y [el mapa del trayecto](components/docs/guides/CareerRoad.md).
