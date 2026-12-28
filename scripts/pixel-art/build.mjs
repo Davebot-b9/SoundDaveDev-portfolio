@@ -1,60 +1,56 @@
 // Genera todo el pixel art del sitio: `npm run art`.
 import { mkdirSync, writeFileSync } from "node:fs";
+import { icon } from "./brand.mjs";
 import { PixelCanvas } from "./canvas.mjs";
-import { landmarks } from "./landmarks.mjs";
-import { FRAME, animations } from "./runner.mjs";
-import { PALETTE, bug, coin, mark } from "./sprites.mjs";
-import {
-  CARDS, asteroidsCover, cardBackground, cardSprite, city, groundTile, jacarandas, platformerCover, sign, volcanoes,
-} from "./scenes.mjs";
+import { asteroidsCover, platformerCover } from "./covers.mjs";
+import { enemies } from "./enemies.mjs";
+import { LANDMARK_ORDER, landmarks } from "./landmarks.mjs";
+import { cards } from "./loteria.mjs";
+import { map } from "./map.mjs";
+import { FRAME, animations } from "./player.mjs";
+import { PALETTE, coin, sign } from "./sprites.mjs";
+import { PLANETS, WORLDS, greca, papelPicado, planet, talavera, worldLayers } from "./worlds.mjs";
 
 const root = new URL("../../", import.meta.url);
 const out = new URL("public/pixel/", root);
 mkdirSync(out, { recursive: true });
-const save = (name, data) => writeFileSync(new URL(name, out), data);
+const save = (name, canvas) => writeFileSync(new URL(name, out), canvas.toPng());
 
-const strip = ({ width, height, frames }) => {
-  const c = new PixelCanvas(width * frames.length, height);
-  frames.forEach((grid, i) => c.grid(grid, PALETTE, i * width, 0));
-  return c;
-};
-
-// Orden de los cuadros: quieto (4), caminar (8), correr (8) y salto (2).
+// Personaje. Orden de los cuadros: quieto (4), caminar (8), correr (8) y salto (2).
 const poses = Object.values(animations).flat();
-const character = new PixelCanvas(FRAME.width * poses.length, FRAME.height);
-poses.forEach((pose, i) => character.draw(pose, i * FRAME.width, 0));
+const player = new PixelCanvas(FRAME.width * poses.length, FRAME.height);
+poses.forEach((pose, i) => player.draw(pose, i * FRAME.width, 0));
+save("personaje.png", player);
 
-save("personaje.png", character.toPng());
-save("lugares.png", landmarks().toPng());
-save("moneda.png", strip(coin).toPng());
-save("bug.png", strip(bug).toPng());
-save("letrero.png", sign().toPng());
-save("suelo.png", groundTile().toPng());
-save("volcanes.png", volcanoes().toPng());
-save("ciudad.png", city().toPng());
-save("jacarandas.png", jacarandas().toPng());
+const coins = new PixelCanvas(coin.width * coin.frames.length, coin.height);
+coin.frames.forEach((grid, i) => coins.grid(grid, PALETTE, i * coin.width, 0));
+save("moneda.png", coins);
 
-CARDS.forEach((name, i) => {
-  save(`carta-${name}-fondo.png`, cardBackground(name, 11 + i * 37).toPng());
-  save(`carta-${name}.png`, cardSprite(name).toPng());
-});
+save("criaturas.png", enemies());
+save("letrero.png", sign());
+save("lugares.png", landmarks());
+save("cartas.png", cards(LANDMARK_ORDER));
 
-save("portada-asteroids.png", asteroidsCover().toPng());
-save("portada-3d-platformer.png", platformerCover().toPng());
+for (const id of WORLDS) for (const [layer, canvas] of Object.entries(worldLayers(id))) save(`mundo-${id}-${layer}.png`, canvas);
+save("mapa.png", map([3, 2, 2, 2]));
 
-// Icono de marca: favicon vectorial y versión para pantalla de inicio.
-const brand = (disc, letter) => {
-  const c = new PixelCanvas(16, 16);
-  c.grid(mark, { O: disc, M: letter });
-  return c;
-};
-save("marca.svg", brand("#f6ded7", "#7d163a").toSvg());
-writeFileSync(new URL("app/icon.svg", root), brand("#a11d44", "#f6ded7").toSvg());
-writeFileSync(new URL("app/favicon.ico", root), ico(brand("#a11d44", "#f6ded7").toPng(3), 48));
-const apple = new PixelCanvas(20, 20);
-apple.rect(0, 0, 20, 20, "#5e102d");
-apple.draw(brand("#f6ded7", "#7d163a"), 2, 2);
-writeFileSync(new URL("app/apple-icon.png", root), apple.toPng(9));
+const globe = new PixelCanvas(168, 168);
+planet(globe, 84, 84, 80, { ...PLANETS.jade, seed: 4 });
+save("planeta-jade.png", globe);
+const ringed = new PixelCanvas(120, 84);
+planet(ringed, 60, 42, 32, PLANETS.chile);
+save("planeta-chile.png", ringed);
+
+save("papel-picado.png", papelPicado());
+save("greca.png", greca());
+save("talavera.png", talavera());
+save("portada-asteroids.png", asteroidsCover());
+save("portada-3d-platformer.png", platformerCover());
+
+// Iconos del sitio.
+writeFileSync(new URL("app/icon.svg", root), icon().toSvg());
+writeFileSync(new URL("app/favicon.ico", root), ico(icon({ margin: 0 }).toPng(2), 48));
+writeFileSync(new URL("app/apple-icon.png", root), icon({ margin: 3, round: false }).toPng(6));
 
 /** Un .ico es un encabezado de 22 bytes seguido del PNG. */
 function ico(png, size) {

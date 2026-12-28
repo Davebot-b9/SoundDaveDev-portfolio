@@ -1,4 +1,4 @@
-import { LEVEL_END, bugs, checkpoints, coins, gaps, platforms } from "./level";
+import { LEVEL_END, checkpoints, coins, enemies, gaps, platforms } from "./level";
 
 export interface Input {
   left: boolean;
@@ -22,7 +22,7 @@ export interface GameState {
   knock: number;
   jumpHeld: boolean;
   collected: boolean[];
-  bugs: { x: number; dir: 1 | -1; squashed: number }[];
+  enemies: { x: number; dir: 1 | -1; squashed: number }[];
   /** Índice del último letrero alcanzado; -1 antes del primero. */
   checkpoint: number;
   finished: boolean;
@@ -33,6 +33,8 @@ const GRAVITY = 520;
 const JUMP = 234;
 const SPEED: Record<Mode, number> = { demo: 52, play: 92 };
 const HALF_BODY = 6;
+/** Alcance de una criatura: a los lados y hacia arriba. */
+const ENEMY_REACH = { x: 11, y: 17 };
 const FALL_LIMIT = -70;
 
 export function createState(): GameState {
@@ -48,7 +50,7 @@ export function createState(): GameState {
     knock: 0,
     jumpHeld: false,
     collected: coins.map(() => false),
-    bugs: bugs.map((bug) => ({ x: bug.to, dir: -1, squashed: 0 })),
+    enemies: enemies.map((enemy) => ({ x: enemy.to, dir: -1, squashed: 0 })),
     checkpoint: -1,
     finished: false,
   };
@@ -56,11 +58,11 @@ export function createState(): GameState {
 
 const gapAt = (x: number) => gaps.find((gap) => x > gap.from && x < gap.to);
 
-/** Piloto automático de la portada: corre a la derecha y salta huecos y bugs. */
+/** Piloto automático de la portada: corre a la derecha y salta huecos y criaturas. */
 export function autopilot(state: GameState): Input {
   const gapAhead = gaps.some((gap) => gap.from - state.x > 0 && gap.from - state.x < 9);
-  const bugAhead = state.bugs.some((bug) => !bug.squashed && bug.x - state.x > 0 && bug.x - state.x < 28);
-  return { left: false, right: true, jump: state.grounded && (gapAhead || bugAhead) };
+  const enemyAhead = state.enemies.some((enemy) => !enemy.squashed && enemy.x - state.x > 0 && enemy.x - state.x < 20);
+  return { left: false, right: true, jump: state.grounded && (gapAhead || enemyAhead) };
 }
 
 function respawn(state: GameState) {
@@ -113,23 +115,23 @@ function movePlayer(state: GameState, input: Input, mode: Mode, dt: number) {
   }
 }
 
-function updateBugs(state: GameState, dt: number) {
-  state.bugs.forEach((bug, i) => {
-    if (bug.squashed) {
-      bug.squashed += dt;
+function updateEnemies(state: GameState, dt: number) {
+  state.enemies.forEach((enemy, i) => {
+    if (enemy.squashed) {
+      enemy.squashed += dt;
       return;
     }
-    bug.x += bug.dir * 16 * dt;
-    if (bug.x <= bugs[i].from) bug.dir = 1;
-    if (bug.x >= bugs[i].to) bug.dir = -1;
+    enemy.x += enemy.dir * 16 * dt;
+    if (enemy.x <= enemies[i].from) enemy.dir = 1;
+    if (enemy.x >= enemies[i].to) enemy.dir = -1;
 
-    if (Math.abs(bug.x - state.x) > 9 || state.y > 9 || state.y < -2) return;
+    if (Math.abs(enemy.x - state.x) > ENEMY_REACH.x || state.y > ENEMY_REACH.y || state.y < -2) return;
     if (state.vy < 0 && !state.grounded) {
-      bug.squashed = dt;
+      enemy.squashed = dt;
       state.vy = JUMP * 0.62;
-    } else if (state.hurt <= 0) {
+    } else if (state.hurt <= 0 && state.grounded) {
       state.hurt = 1.2;
-      state.knock = bug.x > state.x ? -130 : 130;
+      state.knock = enemy.x > state.x ? -130 : 130;
     }
   });
 }
@@ -144,7 +146,7 @@ export function step(state: GameState, input: Input, mode: Mode, dt: number) {
   }
 
   movePlayer(state, input, mode, dt);
-  updateBugs(state, dt);
+  updateEnemies(state, dt);
 
   coins.forEach((coin, i) => {
     if (!state.collected[i] && Math.abs(coin.x - state.x) < 10 && Math.abs(coin.y - (state.y + 16)) < 22) {

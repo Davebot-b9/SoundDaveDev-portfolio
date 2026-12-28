@@ -1,3 +1,4 @@
+import { Logo } from "@/components/site/logo";
 import { person } from "@/lib/content";
 
 const networks = [
@@ -9,9 +10,11 @@ const networks = [
 
 export function Contact() {
   return (
-    <footer id="contacto" className="bg-carmin">
-      <div className="wrap pb-6 pt-20 lg:pt-28">
-        <h2 className="text-[clamp(4.5rem,13vw,12rem)] leading-[0.76]">¿Jugamos el siguiente nivel?</h2>
+    <footer id="contacto" className="relative overflow-clip bg-mexicano">
+      <div aria-hidden className="papel" />
+      <div className="wrap pb-6 pt-16 lg:pt-20">
+        <Logo className="logo-big reveal h-36 w-auto text-rosa lg:h-48" />
+        <h2 className="reveal mt-10 text-[clamp(4.5rem,13vw,12rem)] leading-[0.76]">¿Jugamos el siguiente nivel?</h2>
         <p className="mt-8 max-w-[34rem] text-xl leading-snug">
           Cuéntame qué quieres construir. Respondo por correo o WhatsApp.
         </p>
@@ -33,7 +36,11 @@ export function Contact() {
           ))}
         </ul>
       </div>
-      <div aria-hidden className="skyline" />
+      <div aria-hidden className="skyline">
+        <div className="player skyline-player">
+          <span className="player-sheet" />
+        </div>
+      </div>
     </footer>
   );
 }

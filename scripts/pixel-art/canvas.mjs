@@ -1,9 +1,9 @@
 // Lienzo de pixeles mínimo y codificador PNG, sin dependencias externas.
 import { deflateSync } from "node:zlib";
 
-const hexToRgba = (hex) => {
+const hexToRgb = (hex) => {
   const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
 // Matriz de Bayer 4x4: decide qué pixeles cambian de color en un degradado tramado.
@@ -35,6 +35,46 @@ export class PixelCanvas {
   disc(cx, cy, r, color) {
     for (let y = -r; y <= r; y++)
       for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) this.set(cx + x, cy + y, color);
+  }
+
+  /** Pinta los pixeles de una zona que cumplan la condición; sirve para curvas y siluetas. */
+  fill(x, y, w, h, inside, color) {
+    for (let j = Math.floor(y); j < y + h; j++)
+      for (let i = Math.floor(x); i < x + w; i++) if (inside(i, j)) this.set(i, j, typeof color === "function" ? color(i, j) : color);
+  }
+
+  ellipse(cx, cy, rx, ry, color) {
+    this.fill(cx - rx - 1, cy - ry - 1, rx * 2 + 3, ry * 2 + 3, (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, color);
+  }
+
+  polygon(points, color) {
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const inside = (px, py) => {
+      let hit = false;
+      points.forEach(([x1, y1], i) => {
+        const [x2, y2] = points[(i + 1) % points.length];
+        if (y1 > py !== y2 > py && px < ((x2 - x1) * (py - y1)) / (y2 - y1) + x1) hit = !hit;
+      });
+      return hit;
+    };
+    const left = Math.min(...xs);
+    const top = Math.min(...ys);
+    this.fill(left, top, Math.max(...xs) - left + 1, Math.max(...ys) - top + 1, (x, y) => inside(x + 0.01, y + 0.01), color);
+  }
+
+  /** Trazo de grosor variable: une círculos [x, y, radio] por el camino. */
+  brush(points, color) {
+    for (let i = 0; i < points.length - 1; i++) {
+      const [x0, y0, r0] = points[i];
+      const [x1, y1, r1] = points[i + 1];
+      const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) || 1;
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const r = r0 + (r1 - r0) * t;
+        this.ellipse(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, r, color);
+      }
+    }
   }
 
   /** Degradado vertical tramado entre los colores dados, de arriba hacia abajo. */
@@ -80,24 +120,26 @@ export class PixelCanvas {
     this.draw(other, x, y);
   }
 
+  /** PNG con paleta: un byte por pixel, así cada hoja pesa muy poco. */
   toPng(scale = 1) {
     const w = this.width * scale;
     const h = this.height * scale;
-    const raw = Buffer.alloc((w * 4 + 1) * h);
-    for (let y = 0; y < h; y++) {
-      const rowStart = y * (w * 4 + 1);
-      for (let x = 0; x < w; x++) {
-        const color = this.pixels[Math.floor(y / scale) * this.width + Math.floor(x / scale)];
-        if (color) raw.set(hexToRgba(color), rowStart + 1 + x * 4);
-      }
-    }
+    const colors = [null, ...new Set(this.pixels.filter(Boolean))];
+    if (colors.length > 256) throw new Error("Demasiados colores para un PNG con paleta");
+    const indexOf = new Map(colors.map((color, i) => [color, i]));
+    const raw = Buffer.alloc((w + 1) * h);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        raw[y * (w + 1) + 1 + x] = indexOf.get(this.pixels[Math.floor(y / scale) * this.width + Math.floor(x / scale)]);
     const header = Buffer.alloc(13);
     header.writeUInt32BE(w, 0);
     header.writeUInt32BE(h, 4);
-    header.set([8, 6, 0, 0, 0], 8);
+    header.set([8, 3, 0, 0, 0], 8);
     return Buffer.concat([
       Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
       chunk("IHDR", header),
+      chunk("PLTE", Buffer.from(colors.flatMap((color) => hexToRgb(color ?? "#000000")))),
+      chunk("tRNS", Buffer.from([0])), // la primera entrada es la transparente
       chunk("IDAT", deflateSync(raw, { level: 9 })),
       chunk("IEND", Buffer.alloc(0)),
     ]);

@@ -10,7 +10,7 @@ const texto = Onest({ subsets: ["latin"], variable: "--font-texto" });
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const title = "Oscar David Morelos | Desarrollador frontend y fullstack";
 const description =
-  "Desarrollador frontend en Grupo Salinas. Trabajo con React, Next.js, TypeScript y Angular, y también con Python, Django e IA. Además, hago videojuegos.";
+  "Desarrollo mundos virtuales y creo experiencias reales. Soy desarrollador frontend en Grupo Salinas y trabajo con React, Next.js, TypeScript, Angular, Python e IA.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),

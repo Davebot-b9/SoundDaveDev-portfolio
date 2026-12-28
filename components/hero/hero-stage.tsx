@@ -3,14 +3,13 @@
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import type { Input } from "@/lib/game/engine";
-import { checkpoints } from "@/lib/game/level";
 import { useMiniGame } from "./use-mini-game";
 
 /** Portada: escena en modo demo detrás del texto y, al pulsar Jugar, minijuego de la trayectoria. */
 export function HeroStage({ children }: { children: ReactNode }) {
-  const { canvasRef, mode, paused, setPaused, hud, totalCoins, reset, press } = useMiniGame();
+  const { canvasRef, mode, paused, setPaused, hud, start, press } = useMiniGame();
   const playing = mode === "play";
-  const stop = checkpoints[hud.checkpoint]?.job;
+  const { stop } = hud;
   const playButton = useRef<HTMLButtonElement>(null);
   const wasPlaying = useRef(false);
 
@@ -30,8 +29,8 @@ export function HeroStage({ children }: { children: ReactNode }) {
     onContextMenu: (event: { preventDefault: () => void }) => event.preventDefault(),
   });
 
-  const start = () => {
-    reset("play");
+  const play = () => {
+    start("play");
     canvasRef.current?.focus({ preventScroll: true });
     canvasRef.current?.scrollIntoView({ block: "end", behavior: "instant" });
   };
@@ -39,17 +38,17 @@ export function HeroStage({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label="Presentación"
-      className="relative isolate flex min-h-[max(38rem,calc(100svh-4rem))] flex-col overflow-hidden bg-vino-800"
+      className="hero relative isolate flex min-h-[max(38rem,calc(100svh-4rem))] flex-col overflow-clip"
     >
       <canvas
         ref={canvasRef}
         tabIndex={playing ? 0 : -1}
         role="img"
-        aria-label="Escena pixel art: Oscar camina tocando la guitarra por la Ciudad de México al atardecer, con los volcanes al fondo y los lugares de su trayectoria al paso."
-        className="pixelated absolute inset-0 -z-10 h-full w-full focus-visible:outline-none"
+        aria-label="Escena pixel art: una sombra con sarape y cabeza de humo camina por la Ciudad de México al atardecer, luego por la selva, una noche de muertos y el espacio, y pasa por los lugares de la trayectoria de Oscar."
+        className="scene pixelated absolute inset-0 -z-10 h-full w-full focus-visible:outline-none"
       />
 
-      <div className={playing ? "invisible" : "wrap w-full pt-[clamp(2rem,7svh,5rem)]"}>
+      <div className={playing ? "invisible" : "hero-copy wrap w-full pt-[clamp(2rem,7svh,5rem)]"}>
         {children}
       </div>
 
@@ -59,26 +58,26 @@ export function HeroStage({ children }: { children: ReactNode }) {
             <p className="flex items-center gap-2 font-pixel text-3xl leading-none text-rosa">
               <span className="sr-only">Monedas: </span>
               <span aria-hidden className="coin" />
-              {hud.coins} de {totalCoins}
+              {hud.total > 0 ? `${hud.coins} de ${hud.total}` : hud.coins}
             </p>
-            <button type="button" className="btn btn-quiet" onClick={() => reset("demo")}>
+            <button type="button" className="btn btn-quiet" onClick={() => start("demo")}>
               Salir
             </button>
           </div>
 
           <div aria-live="polite" className="wrap pointer-events-none absolute inset-x-0 top-24 flex justify-center">
-            <div className="dialog pointer-events-auto max-w-md text-center" key={`${hud.checkpoint}-${hud.finished}`}>
+            <div className="dialog pointer-events-auto max-w-md text-center" key={`${stop?.id}-${hud.finished}`}>
               {hud.finished ? (
                 <>
                   <p className="font-pixel text-4xl leading-none">Llegaste a Grupo Salinas</p>
                   <p className="mt-2">
-                    Juntaste {hud.coins} de {totalCoins} monedas. El siguiente nivel lo podemos hacer juntos.
+                    Juntaste {hud.coins} de {hud.total} monedas. El siguiente nivel lo podemos hacer juntos.
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-4">
-                    <a className="btn btn-solid" href="#contacto" onClick={() => reset("demo")}>
+                    <a className="btn btn-solid" href="#contacto" onClick={() => start("demo")}>
                       Contáctame
                     </a>
-                    <button type="button" className="btn btn-line" onClick={start}>
+                    <button type="button" className="btn btn-line" onClick={play}>
                       Jugar otra vez
                     </button>
                   </div>
@@ -115,11 +114,11 @@ export function HeroStage({ children }: { children: ReactNode }) {
         </>
       ) : (
         <div className="wrap absolute inset-x-0 bottom-5 flex justify-end gap-4">
-          <button type="button" className="btn btn-quiet" onClick={() => setPaused((value) => !value)}>
+          <button type="button" className="btn btn-quiet" onClick={() => setPaused(!paused)}>
             <PixelIcon name={paused ? "right" : "pause"} />
             {paused ? "Reanudar" : "Pausar"}
           </button>
-          <button ref={playButton} type="button" className="btn btn-gold" onClick={start}>
+          <button ref={playButton} type="button" className="btn btn-gold" onClick={play}>
             <PixelIcon name="pad" />
             Jugar
           </button>

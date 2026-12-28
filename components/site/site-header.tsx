@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
+import { Logo } from "@/components/site/logo";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { navigation, person } from "@/lib/content";
 
@@ -18,8 +18,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 h-16 bg-vino-950">
       <div className="wrap flex h-full items-center justify-between gap-6">
-        <a href="#contenido" className="flex items-center gap-3 whitespace-nowrap font-pixel text-2xl leading-none min-[360px]:text-3xl">
-          <Image src="/pixel/marca.svg" alt="" width={36} height={36} unoptimized priority />
+        <a href="#contenido" className="brand flex items-center gap-3 whitespace-nowrap font-pixel text-2xl leading-none min-[360px]:text-3xl">
+          <Logo className="h-11 w-auto text-rosa" />
           {person.brand}
         </a>
         <nav aria-label="Principal">
@@ -35,7 +35,7 @@ export function SiteHeader() {
             ref={menuRef}
             id="menu-principal"
             {...menuPopover}
-            className="inset-auto right-4 top-[4.5rem] m-0 w-56 bg-vino-950 p-3 text-rosa backdrop:bg-vino-950/60 md:static md:flex md:w-auto md:gap-7 md:p-0"
+            className="inset-auto right-4 top-[4.5rem] m-0 w-56 bg-vino-950 p-3 text-rosa backdrop:bg-vino-950/60 md:static md:flex md:w-auto md:gap-3 md:p-0 lg:gap-7"
           >
             {navigation.map(({ href, label }) => (
               <li key={href}>
@@ -51,6 +51,7 @@ export function SiteHeader() {
           </ul>
         </nav>
       </div>
+      <span aria-hidden className="progress" />
     </header>
   );
 }

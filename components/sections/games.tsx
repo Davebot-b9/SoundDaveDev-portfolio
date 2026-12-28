@@ -4,15 +4,17 @@ import { foxAdventure, otherGames } from "@/lib/content";
 
 export function Games() {
   return (
-    <section id="videojuegos" className="bg-vino-950 pt-20 lg:pt-28">
-      <div className="wrap">
-        <h2 className="title">También hago videojuegos</h2>
-        <p className="mt-6 max-w-[38rem] text-xl leading-snug">
+    <section id="videojuegos" className="space relative overflow-clip pt-60 lg:pt-36">
+      <span aria-hidden className="planet planet-jade" />
+      <span aria-hidden className="planet planet-chile" />
+      <div className="wrap relative">
+        <h2 className="title reveal max-w-[8em]">También hago videojuegos</h2>
+        <p className="reveal mt-6 max-w-[34rem] text-xl leading-snug">
           Ahí aprendí a cuidar el rendimiento y la respuesta de cada botón. Es justo lo que llevo a una interfaz.
         </p>
       </div>
 
-      <article className="mt-14 bg-[#17404a]">
+      <article className="relative mt-20 bg-[#17404a]">
         <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[2160/790]">
           <Image
             src="/juegos/fox-nivel.jpg"
@@ -59,10 +61,10 @@ export function Games() {
         </div>
       </article>
 
-      <div className="wrap grid gap-x-10 gap-y-14 py-20 md:grid-cols-3">
+      <div className="wrap relative grid gap-x-10 gap-y-14 py-20 md:grid-cols-3">
         {otherGames.map(({ title, engine, description, image, pixelated, url }) => (
-          <article key={title} className="flex flex-col">
-            <div className="frame relative aspect-[96/60] overflow-hidden [--frame:theme(colors.vino.700)]">
+          <article key={title} className="reveal flex flex-col">
+            <div className="relative aspect-[96/60] overflow-hidden">
               <Image
                 src={image}
                 alt={pixelated ? "" : `Captura de ${title}`}

@@ -5,12 +5,14 @@ import { Contact } from "@/components/sections/contact";
 import { CurrentRole } from "@/components/sections/current-role";
 import { Games } from "@/components/sections/games";
 import { WebProjects } from "@/components/sections/web-projects";
+import { Worlds } from "@/components/sections/worlds";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <CurrentRole />
+      <Worlds />
       <CareerRoad />
       <WebProjects />
       <Games />

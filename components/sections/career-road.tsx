@@ -11,7 +11,7 @@ const SCHOOL_STOPS = journey.findIndex((job) => job.id === "asofarma") + 0.5;
 /** A una parada vecina llega caminando; más lejos corre, y ningún viaje pasa de 2.6 segundos. */
 const tripTime = (distance: number) => (distance > 1 ? Math.min(distance * 590, 2600) : distance * 1200);
 
-/** Mapa del trayecto: cada parada es una pestaña, Oscar camina hasta ella y el panel cuenta qué pasó ahí. */
+/** Mapa del trayecto: cada parada es una pestaña, el personaje camina hasta ella y el panel cuenta qué pasó ahí. */
 export function CareerRoad() {
   const [{ stop, distance, facing }, setPosition] = useState({ stop: 0, distance: 0, facing: 1 });
   const [moving, setMoving] = useState(false);
@@ -58,12 +58,12 @@ export function CareerRoad() {
   };
 
   return (
-    <section id="trayectoria" className="overflow-hidden bg-vino-800 py-20 lg:py-28">
+    <section id="trayectoria" className="overflow-clip bg-vino-900 pt-20 lg:pt-28">
       <div className="wrap">
-        <h2 className="title lg:text-[min(7.4vw,6.75rem)]">
+        <h2 className="title reveal lg:text-[min(7.4vw,6.75rem)]">
           De un parque de diversiones <br className="max-lg:hidden" />a Grupo Salinas
         </h2>
-        <p className="mt-6 max-w-[38rem] text-xl leading-snug">
+        <p className="reveal mt-6 max-w-[38rem] text-xl leading-snug">
           En 2019 empecé la carrera y también mi primer trabajo formal. Elige una parada para ver qué hice en cada etapa.
         </p>
       </div>
@@ -94,11 +94,13 @@ export function CareerRoad() {
           </div>
           <span
             aria-hidden
-            className="walker"
+            className="player walker"
             data-gait={moving ? (distance > 1 ? "run" : "walk") : "idle"}
             onTransitionEnd={() => setMoving(false)}
             style={{ "--stop": stop, "--facing": facing, "--trip": `${tripTime(distance)}ms` } as CSSProperties}
-          />
+          >
+            <span className="player-sheet" />
+          </span>
           <p className="school-bar" style={{ "--span": SCHOOL_STOPS } as CSSProperties}>
             <span className="sticky left-5">
               {school.role}, {school.period}
@@ -107,8 +109,8 @@ export function CareerRoad() {
         </div>
       </div>
 
-      <div className="wrap mt-10">
-        <div className="bg-vino-900 p-6 sm:p-10">
+      <div className="bg-vino-950 pb-20 pt-8 lg:pb-28">
+        <div className="wrap">
           {journey.map((job, index) => (
             <div
               key={job.id}
@@ -121,12 +123,19 @@ export function CareerRoad() {
               hidden={index !== stop}
               tabIndex={index === stop ? 0 : undefined}
             >
-              <div className="grid gap-x-14 gap-y-9 lg:min-h-[24.5rem] lg:grid-cols-[19rem_1fr]">
-                <div className="mx-auto w-full max-w-[19rem]">
-                  <JobCard job={job} />
+              <div className="grid gap-x-16 gap-y-9 md:grid-cols-[17rem_1fr] lg:min-h-[27rem] lg:grid-cols-[20rem_1fr]">
+                <div className="mx-auto w-full max-w-[17rem] [perspective:1000px] md:max-w-none">
+                  <JobCard job={job} className={index === stop ? "flip" : ""} />
                 </div>
                 <div>
                   <h3 className="text-5xl sm:text-6xl">{job.headline}</h3>
+                  <p className="mt-4 text-xl leading-snug">
+                    <span className="font-semibold">{job.company}</span>, {job.role.charAt(0).toLowerCase() + job.role.slice(1)}
+                    <span className="block text-rosa-medio">
+                      {job.period}
+                      {job.duration && ` (${job.duration})`}
+                    </span>
+                  </p>
                   {job.missions.length > 0 ? (
                     <ul className="mt-7 max-w-[44rem] space-y-3.5 leading-snug">
                       {job.missions.map((mission) => (

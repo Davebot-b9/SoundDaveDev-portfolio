@@ -16,6 +16,8 @@ const config: Config = {
         carmin: { DEFAULT: "#b31b38", claro: "#ff8a80" },
         rosa: { DEFAULT: "#f6ded7", medio: "#e3b8b0" },
         oro: "#f4b23c",
+        cobalto: "#1f3f8f",
+        mexicano: "#b8155a",
         // Colores del diseño anterior, usados todavía por sus componentes.
         secondary: "#EE4A5D",
         darkBg: "#2A373D",

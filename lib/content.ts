@@ -32,8 +32,15 @@ export const landmarkOrder = [
   "salinas",
 ] as const;
 
+/** Mundos del juego y del mapa; el arte está en public/pixel/mundo-*.png (scripts/pixel-art/worlds.mjs). */
+export type WorldId = "ciudad" | "selva" | "noche" | "cosmos";
+
 export interface Job {
   id: (typeof landmarkOrder)[number];
+  /** Nombre de su carta de lotería. */
+  card: string;
+  /** Mundo donde ocurre la etapa; el mapa supone 3, 2, 2 y 2 etapas por mundo (scripts/pixel-art/build.mjs). */
+  world: WorldId;
   /** Número de carta, en orden cronológico; la escuela es el nivel 0. */
   level: number;
   /** Letrero del minijuego: hasta 4 caracteres. */
@@ -52,6 +59,8 @@ export interface Job {
 
 export const currentJob: Job = {
   id: "salinas",
+  card: "El jugador",
+  world: "cosmos",
   level: 8,
   sign: "HOY",
   when: "Hoy",
@@ -65,6 +74,8 @@ export const currentJob: Job = {
 
 export const school: Job = {
   id: "utel",
+  card: "El tecolote",
+  world: "ciudad",
   level: 0,
   sign: "2019",
   when: "2019",
@@ -84,6 +95,8 @@ export const school: Job = {
 export const pastJobs: Job[] = [
   {
     id: "kataplum",
+    card: "El mono",
+    world: "ciudad",
     level: 1,
     sign: "2019",
     when: "2019",
@@ -99,6 +112,8 @@ export const pastJobs: Job[] = [
   },
   {
     id: "supervecino",
+    card: "La guacamaya",
+    world: "ciudad",
     level: 2,
     sign: "TEL",
     when: "Después",
@@ -115,6 +130,8 @@ export const pastJobs: Job[] = [
   },
   {
     id: "afterlife",
+    card: "El xolo",
+    world: "selva",
     level: 3,
     sign: "2022",
     when: "2022",
@@ -133,6 +150,8 @@ export const pastJobs: Job[] = [
   },
   {
     id: "asofarma",
+    card: "La serpiente",
+    world: "selva",
     level: 4,
     sign: "2023",
     when: "2023",
@@ -152,6 +171,8 @@ export const pastJobs: Job[] = [
   },
   {
     id: "accesspack",
+    card: "El conejo",
+    world: "noche",
     level: 5,
     sign: "2024",
     when: "2024",
@@ -169,6 +190,8 @@ export const pastJobs: Job[] = [
   },
   {
     id: "biomarine",
+    card: "El ajolote",
+    world: "noche",
     level: 6,
     sign: "2024",
     when: "2024",
@@ -189,6 +212,8 @@ export const pastJobs: Job[] = [
   },
   {
     id: "ferrer",
+    card: "El jaguar",
+    world: "cosmos",
     level: 7,
     sign: "2025",
     when: "2025",
@@ -221,11 +246,33 @@ export const frontendSkills: Skill[] = [
   { name: "Tailwind CSS", proof: "Este portafolio" },
 ];
 
-export const backendSkills: Skill[] = [
-  { name: "Django y DRF", proof: "Inventarios, lotes y trazabilidad en Asofarma y Biomarine" },
-  { name: "FastAPI y Flask", proof: "Microservicios de etiquetas en Biomarine" },
-  { name: "GPT-4 y Llama", proof: "Chatbot y transcriptor de juntas en AccessPack" },
-  { name: "MySQL y SQLite", proof: "Modelado y optimización en Biomarine" },
+export interface World {
+  id: WorldId;
+  title: string;
+  text: string;
+  tools: string[];
+}
+
+/** Recorrido que avanza con el scroll: lo que hago además del frontend, un mundo por tema. */
+export const worlds: World[] = [
+  {
+    id: "selva",
+    title: "Desarrollo mundos virtuales",
+    text: "Empecé programando enemigos en un estudio de videojuegos y sigo haciendo los míos: mecánicas, jefes finales y mapas, desde cero.",
+    tools: ["Unity", "C#", "Unreal Engine", "C++", "SFML"],
+  },
+  {
+    id: "noche",
+    title: "Les doy inteligencia",
+    text: "En AccessPack hice un chatbot para repartidores y un transcriptor de juntas. En Ferrer y Asociados, un sistema de auditorías con IA.",
+    tools: ["GPT-4", "Llama 3.1", "Python"],
+  },
+  {
+    id: "cosmos",
+    title: "Creo experiencias reales",
+    text: "Detrás de cada pantalla hay APIs y datos. Los construí para inventarios, lotes de medicamentos y etiquetas de producción.",
+    tools: ["Django", "FastAPI", "Flask", "MySQL", "SQLite"],
+  },
 ];
 
 export const neoWorkflows = {
